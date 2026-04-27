@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TilapiaPro DZ 2.0 - Suite R&D Inoiatech</title>
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --navy:#061d4f; --primary:#1e40af; --primary2:#0b4edb; --green:#059669; --orange:#f97316; --violet:#7c3aed; --cyan:#06b6d4; --red:#e11d48;
+      --bg:#f4f7fb; --card:#fff; --text:#111827; --muted:#64748b; --line:#dbe3ef; --soft:#eef5ff; --shadow:0 10px 28px rgba(15,23,42,.08);
+    }
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#f8fbff 0,#eef3fb 100%);font-family:Segoe UI,Roboto,Arial,sans-serif;color:var(--text)}
+    body.ar{direction:rtl}.app-shell{max-width:1920px;margin:auto;background:var(--bg);min-height:100vh;border-left:12px solid var(--navy);border-right:12px solid var(--navy)}
+    .top-header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 3px 14px rgba(15,23,42,.07);position:sticky;top:0;z-index:50;border-radius:0 0 12px 12px}
+    .brand{display:flex;gap:14px;align-items:center}.logo{width:80px;height:54px;object-fit:contain}.brand h1{margin:0;color:#061d4f;font-size:30px;line-height:1;font-weight:900}.brand p{margin:4px 0 0;color:#1e3a8a;font-weight:700;font-size:16px}
+    .actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;color:#0b2a68;border-radius:10px;padding:12px 20px;font-weight:800;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;box-shadow:0 5px 12px rgba(30,64,175,.07);transition:.18s}.btn:hover{transform:translateY(-1px);box-shadow:0 10px 18px rgba(30,64,175,.12)}.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.lang button{border:0;background:#fff;padding:10px 16px;font-weight:800;color:#0b2a68;cursor:pointer}.lang button.active{background:#061d4f;color:#fff}
+    .context-bar{margin:18px 24px 0;display:grid;grid-template-columns:1.45fr repeat(4,1fr);gap:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+    .ctx-cell{padding:0 18px;border-right:1px solid var(--line);display:flex;align-items:center;gap:12px;min-height:54px}.ctx-cell:last-child{border-right:0}body.ar .ctx-cell{border-right:0;border-left:1px solid var(--line)}body.ar .ctx-cell:last-child{border-left:0}.ctx-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#f0f6ff;color:var(--primary);font-size:22px}.ctx-label{color:var(--primary);font-size:12px;text-transform:uppercase;font-weight:900}.ctx-value{margin-top:4px;font-weight:900;color:#111827}.select-premium{width:100%;background:linear-gradient(135deg,#0b4edb,#1e40af);color:#fff;border:0;border-radius:10px;padding:13px 16px;font-weight:900;font-size:16px;outline:0}
+    .main-grid{display:grid;grid-template-columns:minmax(360px,0.9fr) minmax(420px,1fr) minmax(320px,.62fr);gap:16px;padding:16px 24px 24px}.span-2{grid-column:1/3}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.section-title{margin:0 0 16px;color:#0b3aba;font-size:16px;font-weight:900;text-transform:uppercase}.kpi-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:14px}.kpi{min-height:128px;border-radius:10px;color:#fff;padding:16px;position:relative;overflow:hidden;box-shadow:0 10px 20px rgba(15,23,42,.12)}.kpi::after{content:"";position:absolute;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14)}.kpi .ico{position:absolute;right:31px;bottom:28px;font-size:28px}.kpi small{font-size:12px;font-weight:900;text-transform:uppercase;opacity:.95}.kpi strong{display:block;font-size:26px;margin:12px 0 2px;letter-spacing:-.5px}.kpi span{font-size:13px;font-weight:800}.kpi .trend{margin-top:7px;color:#bcffbe}.blue{background:#082b84}.green{background:#07875d}.sky{background:#1d7fe8}.purple{background:#8a3ddd}.orange{background:#e66900}.teal{background:#0795a5}.rose{background:#df1855}
+    .analysis{margin-top:16px;border:1px solid #87d5b0;background:#f2fff8;border-radius:10px;padding:18px;display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:18px;align-items:center}.analysis.bad{background:#fff5f5;border-color:#fecaca}.analysis.warn{background:#fffbeb;border-color:#fcd34d}.status{display:flex;align-items:center;gap:14px}.status-dot{width:42px;height:42px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:900}.analysis.bad .status-dot{background:var(--red)}.analysis.warn .status-dot{background:var(--orange)}.status h3{margin:0;color:#047857;font-size:18px}.analysis.bad h3{color:#b91c1c}.analysis.warn h3{color:#b45309}.status p{margin:5px 0 0;color:#334155}.mini-metric{text-align:center;border-left:1px solid #cfe3da}.mini-metric b{display:block;font-size:20px;color:#065f46}.analysis.bad .mini-metric b{color:#b91c1c}.analysis.warn .mini-metric b{color:#b45309}.mini-metric small{color:#065f46;font-weight:800}.input-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.group{border-right:1px solid var(--line);padding-right:16px}.group:last-child{border-right:0}.group h4{margin:0 0 14px;color:#0b3aba;text-transform:uppercase;font-size:13px}.field{margin-bottom:9px}.field label{display:block;font-size:12px;color:#334155;margin-bottom:5px}.field input,.field select{width:100%;border:1px solid #cfd9e7;border-radius:6px;padding:8px 10px;font-size:14px;background:#fff}.field input[readonly]{background:#eef2f7;color:#64748b}.region-card{display:flex;gap:14px;border:1px solid var(--line);background:#f8fafc;border-radius:12px;padding:12px;margin-top:12px}.region-img{width:142px;min-height:90px;border-radius:8px;background:linear-gradient(135deg,#7c4a2d,#f5bb70 45%,#70471e);display:flex;align-items:center;justify-content:center;color:#fff;font-size:38px}.check-list{list-style:none;margin:0;padding:0;font-size:13px}.check-list li{margin:8px 0;color:#1f2937}.check-list li::before{content:'✓';background:#059669;color:#fff;border-radius:50%;padding:1px 4px;margin-right:8px}.form-actions{display:grid;grid-template-columns:1fr 1.4fr 1.4fr;gap:12px;margin-top:14px}.chart-card{min-height:280px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}.chart-wrap{display:grid;grid-template-columns:1fr 190px;gap:12px;align-items:center}.legend{font-size:13px}.leg{display:flex;gap:8px;margin:12px 0;align-items:center}.sw{width:10px;height:10px;border-radius:2px}.formulation-mini{overflow:auto;max-height:230px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid #edf2f7;padding:7px;text-align:left}th{background:#f8fafc;color:#0b3aba;text-transform:uppercase;font-size:11px}.report-panel{position:sticky;top:96px;height:calc(100vh - 122px);display:flex;flex-direction:column}.preview-toolbar{display:flex;gap:10px;margin-bottom:14px}.toggle-icon{width:50px;height:40px;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:#fff;color:#64748b;font-weight:900}.toggle-icon.active{background:var(--primary);color:#fff}.report-paper{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 9px 20px rgba(15,23,42,.15);overflow:auto;flex:1}.paper-head{display:flex;justify-content:space-between;border-bottom:2px solid #1e3a8a;padding-bottom:12px;margin-bottom:12px}.paper-head h3{margin:0;color:#071d53}.paper-logo{font-weight:900;color:#111827}.paper-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:10px;color:#334155;border-bottom:1px solid #dbe3ef;padding-bottom:10px}.paper-section h4{color:#0b3aba;text-transform:uppercase;margin:14px 0 8px;font-size:12px}.paper-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.paper-kpi{border:1px solid #cbd5e1;border-radius:7px;padding:8px;text-align:center}.paper-kpi small{color:#0b3aba;font-weight:800}.paper-kpi b{display:block;margin-top:5px;color:#071d53}.paper-footer{margin-top:18px;border-top:1px solid #e2e8f0;padding-top:9px;font-size:10px;display:flex;justify-content:space-between;color:#334155}.modal{display:none;position:fixed;inset:0;background:rgba(2,8,23,.55);backdrop-filter:blur(4px);z-index:100;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-box{background:#fff;width:min(1100px,95vw);max-height:90vh;overflow:auto;border-radius:18px;padding:28px;box-shadow:0 25px 70px rgba(0,0,0,.25);position:relative}.modal-close{position:absolute;right:20px;top:15px;border:0;background:transparent;font-size:30px;color:#94a3b8;cursor:pointer}.guide-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.guide-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#f8fafc}.guide-card h4{margin:0 0 8px;color:#0b3aba}.footer{background:#061d4f;color:#fff;padding:18px 28px;display:flex;justify-content:space-between;font-weight:800}.online{border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 18px;color:#b7ff5d}.hide-export{display:none!important}
+    @media(max-width:1250px){.main-grid{grid-template-columns:1fr}.span-2{grid-column:auto}.report-panel{position:relative;top:0;height:700px}.kpi-grid{grid-template-columns:repeat(3,1fr)}.context-bar{grid-template-columns:1fr 1fr}.ctx-cell{border-right:0;border-bottom:1px solid var(--line)}.analysis{grid-template-columns:1fr 1fr}.input-grid{grid-template-columns:1fr}.group{border-right:0;border-bottom:1px solid var(--line);padding-bottom:12px}.chart-wrap{grid-template-columns:1fr}}
+
+    /* === Correctifs UX V2.1 : évite les grands blancs, protège la lisibilité RTL/FR, restaure formulation === */
+    .main-grid{align-items:start;grid-template-columns:minmax(360px,.95fr) minmax(380px,1fr) minmax(330px,.55fr)}
+    .report-panel{grid-column:3;grid-row:1 / span 4;align-self:start;height:calc(100vh - 126px);min-height:620px}
+    .span-2{grid-column:1/3;align-self:start}
+    .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:12px}
+    .kpi{min-height:112px;padding:14px}.kpi strong{font-size:22px}.kpi small{font-size:11px}.kpi .ico{opacity:.86}
+    .analysis{grid-template-columns:minmax(260px,1.4fr) repeat(4,minmax(105px,1fr));padding:14px}.status h3{font-size:16px}.status p{font-size:13px}
+    .chart-card{min-height:auto;padding-bottom:12px;margin-bottom:12px}.chart-wrap{grid-template-columns:minmax(180px,230px) 1fr;min-height:230px}.chart-wrap canvas{max-height:220px!important}.legend{font-size:12px}.leg{margin:8px 0}
+    .input-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.field label{min-height:16px}.field input,.field select{min-height:34px}
+    .formulation-card{margin-top:0}.recipe-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.recipe-bar .btn{padding:8px 12px;font-size:12px}.formulation-layout{display:grid;grid-template-columns:1fr 240px;gap:14px;align-items:start}.formulation-mini{max-height:none;overflow:auto;border:1px solid var(--line);border-radius:12px}.formulation-mini table{font-size:13px}.formulation-mini input,.formulation-mini select{width:100%;border:1px solid #cfd9e7;border-radius:6px;padding:6px;background:#fff}.form-summary{border:1px solid #bde6cf;background:#f0fdf4;border-radius:12px;padding:14px}.form-summary b{color:#065f46;font-size:20px}.form-summary .warn{color:#b91c1c}.trash-mini{border:0;background:#fff;color:#dc2626;cursor:pointer;font-size:18px}.paper-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.report-paper{font-size:12px}.paper-section p,.paper-section li{line-height:1.45}
+    body.ar .actions{direction:ltr}body.ar .brand{direction:ltr}body.ar .kpi{text-align:right}body.ar .kpi::after{right:auto;left:16px}body.ar .kpi .ico{right:auto;left:31px}body.ar th,body.ar td{text-align:right}body.ar .leg{direction:rtl}body.ar .check-list li::before{margin-right:0;margin-left:8px}
+    @media(max-width:1350px){.app-shell{border-left:6px solid var(--navy);border-right:6px solid var(--navy)}.main-grid{grid-template-columns:1fr;gap:14px}.span-2,.report-panel{grid-column:auto;grid-row:auto}.report-panel{position:relative;top:0;height:720px;min-height:620px}.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.analysis{grid-template-columns:1fr 1fr}.input-grid{grid-template-columns:1fr}.formulation-layout{grid-template-columns:1fr}.chart-wrap{grid-template-columns:1fr}.chart-wrap canvas{max-height:240px!important}.context-bar{grid-template-columns:1fr 1fr}.ctx-cell{border-right:0;border-bottom:1px solid var(--line)}}
+  
+    /* === V2.3 : Graphes et rapport masqués par défaut, affichage à la demande === */
+    .optional-panel{display:none!important}
+    .optional-panel.open{display:flex!important}
+    .chart-section.optional-panel.open{display:block!important}
+    .main-grid.report-hidden{
+      grid-template-columns:minmax(380px,1fr) minmax(380px,1fr);
+    }
+    .main-grid.report-hidden .span-2{grid-column:1 / -1}
+    .main-grid.report-hidden .report-panel{display:none!important}
+    .chart-toggle-area{
+      display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;
+      margin:0 24px 10px;padding:12px;background:#fff;border:1px solid var(--line);
+      border-radius:14px;box-shadow:var(--shadow)
+    }
+    .chart-section{grid-column:1 / 3}
+    .report-panel.open{display:flex!important}
+    @media(max-width:1350px){
+      .main-grid.report-hidden{grid-template-columns:1fr}
+      .chart-section{grid-column:auto}
+    }
+
+  
+    /* === V2.4 FIX : carte région Sud/Sahara + traduction arabe complète === */
+    .region-card{
+      display:grid!important;
+      grid-template-columns:118px minmax(0,1fr)!important;
+      align-items:center!important;
+      gap:14px!important;
+      overflow:hidden!important;
+      min-height:135px!important;
+    }
+    .region-img{
+      width:118px!important;
+      min-width:118px!important;
+      height:118px!important;
+      min-height:118px!important;
+      font-size:34px!important;
+    }
+    .region-card h4{
+      line-height:1.15!important;
+      overflow-wrap:break-word!important;
+      white-space:normal!important;
+    }
+    .region-card .check-list li{
+      line-height:1.25!important;
+      margin:6px 0!important;
+    }
+    body.ar .region-card{
+      grid-template-columns:minmax(0,1fr) 118px!important;
+      direction:rtl!important;
+    }
+    body.ar .region-img{grid-column:2!important;grid-row:1!important;}
+    body.ar .region-card > div:not(.region-img){
+      grid-column:1!important;grid-row:1!important;text-align:right!important;min-width:0!important;
+    }
+
+  
+    /* === V2.5 FINAL UX FIX : paramètres élargis + carte région stable === */
+    .params-panel{
+      grid-column:1 / 3 !important;
+      align-self:start !important;
+    }
+    .params-panel .input-grid{
+      grid-template-columns:repeat(3,minmax(250px,1fr)) !important;
+      gap:18px !important;
+      align-items:start !important;
+    }
+    .params-panel .group{
+      min-width:0 !important;
+    }
+    .params-panel .field label{
+      min-height:auto !important;
+      line-height:1.25 !important;
+      white-space:normal !important;
+      overflow-wrap:break-word !important;
+    }
+    .params-panel input,
+    .params-panel select{
+      min-width:0 !important;
+    }
+    .params-panel .region-card{
+      display:grid !important;
+      grid-template-columns:120px minmax(0,1fr) !important;
+      gap:16px !important;
+      align-items:center !important;
+      min-height:150px !important;
+      padding:14px !important;
+      overflow:hidden !important;
+      width:100% !important;
+    }
+    .params-panel .region-img{
+      width:120px !important;
+      min-width:120px !important;
+      height:120px !important;
+      min-height:120px !important;
+      font-size:34px !important;
+      grid-column:1 !important;
+      grid-row:1 !important;
+    }
+    .params-panel .region-card > div:not(.region-img){
+      min-width:0 !important;
+      grid-column:2 !important;
+      grid-row:1 !important;
+    }
+    .params-panel .region-card h4{
+      font-size:14px !important;
+      line-height:1.18 !important;
+      margin:0 0 8px !important;
+      white-space:normal !important;
+      word-break:normal !important;
+      overflow-wrap:break-word !important;
+    }
+    .params-panel .check-list{
+      font-size:13px !important;
+      line-height:1.25 !important;
+    }
+    .params-panel .check-list li{
+      display:flex !important;
+      align-items:flex-start !important;
+      gap:7px !important;
+      margin:6px 0 !important;
+      white-space:normal !important;
+      overflow-wrap:break-word !important;
+    }
+    .params-panel .check-list li::before{
+      flex:0 0 auto !important;
+      margin:0 !important;
+      line-height:1.2 !important;
+    }
+    body.ar .params-panel .region-card{
+      grid-template-columns:minmax(0,1fr) 120px !important;
+      direction:rtl !important;
+    }
+    body.ar .params-panel .region-img{
+      grid-column:2 !important;
+      grid-row:1 !important;
+    }
+    body.ar .params-panel .region-card > div:not(.region-img){
+      grid-column:1 !important;
+      grid-row:1 !important;
+      text-align:right !important;
+    }
+    body.ar .params-panel .check-list li{
+      justify-content:flex-start !important;
+      text-align:right !important;
+    }
+    @media(max-width:1350px){
+      .params-panel{grid-column:auto !important;}
+      .params-panel .input-grid{grid-template-columns:1fr !important;}
+      .params-panel .region-card{grid-template-columns:110px minmax(0,1fr) !important;}
+      body.ar .params-panel .region-card{grid-template-columns:minmax(0,1fr) 110px !important;}
+      .params-panel .region-img{width:110px !important;min-width:110px !important;height:110px !important;min-height:110px !important;}
+    }
+
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-header">
+    <div class="brand"><img src="logo.png" class="logo" onerror="this.style.display='none'"><div><h1>TilapiaPro DZ</h1><p data-fr="Suite R&D Inoiatech" data-ar="حزمة البحث والتطوير إنوياتك">Suite R&D Inoiatech</p></div></div>
+    <div class="actions">
+      <button class="btn" onclick="openGuide()">📘 <span data-fr="Guide d'élevage" data-ar="دليل التربية">Guide d'élevage</span></button>
+      <button class="btn" onclick="toggleChartsPanel()">📊 <span data-fr="Graphes avancés" data-ar="رسوم بيانية متقدمة">Graphes avancés</span></button>
+      <button class="btn" onclick="toggleReportPanel()">📄 <span data-fr="Aperçu Rapport" data-ar="تصدير التقرير">Exporter Rapport</span></button>
+      <div class="lang"><button id="frBtn" class="active" onclick="setLang('fr')">FR</button><button id="arBtn" onclick="setLang('ar')">AR</button></div>
+    </div>
+  </header>
+
+  <section class="context-bar">
+    <div class="ctx-cell"><div class="ctx-icon">🗺️</div><div style="width:100%"><div class="ctx-label" data-fr="Région" data-ar="المنطقة">Région</div><select id="regionSelect" class="select-premium" onchange="setDefaults()"><option value="sud">Sud / Sahara (Géothermie)</option><option value="nord">Nord / Littoral (Bassins)</option></select></div></div>
+    <div class="ctx-cell"><div class="ctx-icon">⚙️</div><div><div class="ctx-label" data-fr="Système" data-ar="النظام">Système</div><div class="ctx-value" id="ctxSystem">Intensif</div></div></div>
+    <div class="ctx-cell"><div class="ctx-icon">⏱️</div><div><div class="ctx-label" data-fr="Cycle" data-ar="الدورة">Cycle</div><div class="ctx-value"><span id="ctxCycle">140</span> <span data-fr="jours" data-ar="يوم">jours</span></div></div></div>
+    <div class="ctx-cell"><div class="ctx-icon">🔄</div><div><div class="ctx-label" data-fr="Cycles / an" data-ar="دورات / سنة">Cycles / an</div><div class="ctx-value" id="ctxCyclesAn">2.61</div></div></div>
+    <div class="ctx-cell"><div class="ctx-icon">🗓️</div><div><div class="ctx-label" data-fr="Dernière MàJ" data-ar="آخر تحديث">Dernière MàJ</div><div class="ctx-value" id="ctxDate">--</div></div></div>
+  </section>
+
+
+  <section class="chart-toggle-area">
+    <button class="btn btn-primary" id="toggleChartsBtn" onclick="toggleChartsPanel()">📊 Afficher les graphes</button>
+    <button class="btn btn-primary" id="toggleReportBtn" onclick="toggleReportPanel()">📄 Afficher l'aperçu du rapport</button>
+    <span style="color:#64748b;font-weight:700;font-size:13px;"><span data-fr="Les graphes et le rapport sont masqués par défaut pour garder l’espace de travail propre." data-ar="تم إخفاء الرسوم البيانية والتقرير افتراضيا للحفاظ على مساحة العمل واضحة.">Les graphes et le rapport sont masqués par défaut pour garder l’espace de travail propre.</span></span>
+  </section>
+
+  <main class="main-grid report-hidden" id="mainGrid">
+    <section class="card span-2">
+      <h2 class="section-title" data-fr="Tableau de bord – Performance du scénario" data-ar="لوحة التحكم - أداء السيناريو">Tableau de bord – Performance du scénario</h2>
+      <div class="kpi-grid">
+        <div class="kpi blue"><small data-fr="Profit / Cycle" data-ar="ربح / دورة">Profit / Cycle</small><strong id="kProfitCycle">0</strong><span>DA</span><div class="trend" id="tProfit">↑ 0%</div><div class="ico">$</div></div>
+        <div class="kpi green"><small data-fr="Profit annuel" data-ar="ربح سنوي">Profit annuel</small><strong id="kProfitYear">0</strong><span>DA</span><div class="trend" id="tProfitY">↑ 0%</div><div class="ico">🗓️</div></div>
+        <div class="kpi sky"><small data-fr="Coût de prod." data-ar="تكلفة الإنتاج">Coût de prod.</small><strong id="kCostKg">0</strong><span>DA / Kg</span><div class="trend">↓</div><div class="ico">🏷️</div></div>
+        <div class="kpi purple"><small data-fr="Prix de vente" data-ar="سعر البيع">Prix de vente</small><strong id="kPrice">0</strong><span>DA / Kg</span><div class="trend">→</div><div class="ico">🔖</div></div>
+        <div class="kpi orange"><small data-fr="ROI / Cycle" data-ar="عائد / دورة">ROI / Cycle</small><strong id="kROI">0%</strong><span></span><div class="trend" id="tROI">↑ 0%</div><div class="ico">📈</div></div>
+        <div class="kpi teal"><small data-fr="Survie" data-ar="البقاء">Survie</small><strong id="kSurvie">0%</strong><span></span><div class="trend">↑</div><div class="ico">🛡️</div></div>
+        <div class="kpi rose"><small data-fr="Biomasse finale" data-ar="الكتلة النهائية">Biomasse finale</small><strong id="kBiomasse">0</strong><span>Kg</span><div class="trend">↑</div><div class="ico">⚖️</div></div>
+      </div>
+      <div class="analysis" id="analysisBox">
+        <div class="status"><div class="status-dot" id="statusIcon">✓</div><div><h3 id="statusTitle">SCÉNARIO RENTABLE</h3><p id="statusText">Analyse automatique en attente.</p></div></div>
+        <div class="mini-metric"><b id="aFcr">0</b><small>FCR</small></div>
+        <div class="mini-metric"><b id="aCost">0 DA</b><small data-fr="Coût / Kg" data-ar="تكلفة / كغ">Coût / Kg</small></div>
+        <div class="mini-metric"><b id="aMargin">0 DA</b><small data-fr="Marge / Kg" data-ar="هامش / كغ">Marge / Kg</small></div>
+        <div class="mini-metric"><b id="aYear">0 DA</b><small data-fr="Bénéfice annuel" data-ar="ربح سنوي">Bénéfice annuel</small></div>
+      </div>
+    </section>
+
+    <aside class="card report-panel optional-panel" id="reportPanel">
+      <h2 class="section-title" data-fr="Aperçu du rapport" data-ar="معاينة التقرير">Aperçu du rapport</h2>
+      <div class="preview-toolbar"><div class="toggle-icon active">▣</div><div class="toggle-icon">☷</div><div class="toggle-icon">▦</div><button class="btn btn-primary" style="margin-left:auto" onclick="exportReportPDF()">📥 Télécharger PDF</button></div>
+      <div id="reportPreview" class="report-paper"></div>
+    </aside>
+
+    <section class="card params-panel span-2">
+      <h2 class="section-title" data-fr="2. Paramètres d'élevage & économiques" data-ar="2. معايير التربية والاقتصاد">2. Paramètres d'élevage & économiques</h2>
+      <div class="input-grid">
+        <div class="group"><h4 data-fr="Paramètres techniques" data-ar="معايير تقنية">Paramètres techniques</h4>
+          <div class="field"><label data-fr="Densité d’élevage (kg/m³)" data-ar="كثافة التربية (كغ/م³)">Densité d’élevage (kg/m³)</label><input id="densite" type="number" value="70" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="FCR" data-ar="معامل التحويل FCR">FCR</label><input id="fcr" type="number" step="0.05" value="1.25" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="Taux de survie (%)" data-ar="نسبة البقاء (%)">Taux de survie (%)</label><input id="survie" type="number" value="92" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="Durée du cycle (jours)" data-ar="مدة الدورة (يوم)">Durée du cycle (jours)</label><input id="cycleDays" type="number" value="140" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="Cycles par an (calculé)" data-ar="الدورات في السنة (محسوبة)">Cycles par an (calculé)</label><input id="cyclesYear" type="text" readonly></div>
+          <div class="field"><label data-fr="Poids moyen final (kg)" data-ar="الوزن النهائي المتوسط (كغ)">Poids moyen final (kg)</label><input id="poidsVente" type="number" step="0.05" value="0.5" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="Volume du bassin (m³)" data-ar="حجم الحوض (م³)">Volume du bassin (m³)</label><input id="volume" type="number" value="1000" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="Nombre de bassins" data-ar="عدد الأحواض">Nombre de bassins</label><input id="nbBassins" type="number" value="2" oninput="calculateAll()"></div>
+        </div>
+        <div class="group"><h4 data-fr="Coûts & charges" data-ar="التكاليف">Coûts & charges</h4>
+          <div class="field"><label data-fr="Prix aliment (DA/kg)" data-ar="سعر العلف (دج/كغ)">Prix aliment (DA/kg)</label><input id="prixAliment" type="number" value="85" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="Coût alevin (DA/unité)" data-ar="تكلفة الزريعة (دج/وحدة)">Coût alevin (DA/unité)</label><input id="prixAlevins" type="number" value="2.5" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="Coût électricité (DA/kWh)" data-ar="تكلفة الكهرباء (دج/kWh)">Coût électricité (DA/kWh)</label><input id="prixKwh" type="number" value="7" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="Consommation élec. (kWh/kg)" data-ar="استهلاك الكهرباء (kWh/كغ)">Consommation élec. (kWh/kg)</label><input id="kwhKg" type="number" step="0.1" value="2.5" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="Autres charges (DA/cycle)" data-ar="تكاليف أخرى (دج/دورة)">Autres charges (DA/cycle)</label><input id="coutAutres" type="number" value="2000" oninput="calculateAll()"></div>
+          <h4 style="margin-top:22px" data-fr="Formulation R&D" data-ar="تركيبة العلف R&D">Formulation R&D</h4>
+          <div class="field"><label data-fr="Protéines (%)" data-ar="البروتين (%)">Protéines (%)</label><input id="protFeed" type="number" value="30" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="Lipides (%)" data-ar="الدهون (%)">Lipides (%)</label><input id="lipFeed" type="number" value="6" oninput="calculateAll()"></div>
+        </div>
+        <div class="group"><h4 data-fr="Prix & commercialisation" data-ar="السعر والتسويق">Prix & commercialisation</h4>
+          <div class="field"><label data-fr="Prix de vente (DA/kg)" data-ar="سعر البيع (دج/كغ)">Prix de vente (DA/kg)</label><input id="prixVenteKg" type="number" value="580" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="Frais commercialisation (%)" data-ar="مصاريف التسويق (%)">Frais commercialisation (%)</label><input id="fraisCom" type="number" value="3" oninput="calculateAll()"></div>
+          <div class="field"><label data-fr="Taux d’actualisation (%)" data-ar="معدل التحيين (%)">Taux d’actualisation (%)</label><input id="tauxAct" type="number" value="10" oninput="calculateAll()"></div>
+          <div class="region-card"><div class="region-img" id="regionIcon">🏜️</div><div><h4 style="margin:0 0 8px" id="regionTitle">Sud / Sahara</h4><ul class="check-list" id="regionList"></ul></div></div>
+        </div>
+      </div>
+      <div class="form-actions"><button class="btn" onclick="resetDefaults()">⟳ Réinitialiser</button><button class="btn btn-primary" onclick="calculateAll()">⟳ Calculer & Mettre à jour</button><button class="btn" onclick="saveScenario()">💾 Sauvegarder scénario</button></div>
+    </section>
+
+    <section class="card chart-section optional-panel" id="chartsPanel">
+      <h2 class="section-title" data-fr="Répartition des coûts par catégorie" data-ar="توزيع التكاليف">Répartition des coûts par catégorie</h2>
+      <div class="chart-card"><div class="chart-wrap"><canvas id="costChart"></canvas><div class="legend" id="costLegend"></div></div></div>
+      <h2 class="section-title" data-fr="Composition nutritionnelle de l'aliment" data-ar="التركيب الغذائي للعلف">Composition nutritionnelle de l'aliment</h2>
+      <div class="chart-wrap"><canvas id="nutChart"></canvas><div class="legend" id="nutLegend"></div></div>
+    </section>
+
+    <section class="card span-2 formulation-card">
+      <h2 class="section-title" data-fr="3. Atelier formulation R&D" data-ar="3. ورشة تركيب العلف">3. Atelier formulation R&D</h2>
+      <div class="recipe-bar">
+        <button class="btn" onclick="loadRecipe('finish')">Finition 28%</button>
+        <button class="btn" onclick="loadRecipe('grow')">Grossissement 32%</button>
+        <button class="btn" onclick="loadRecipe('fry')">Alevins 42%</button>
+        <button class="btn" onclick="addIngredientRow()">+ Ajouter ingrédient</button>
+      </div>
+      <div class="formulation-layout">
+        <div class="formulation-mini">
+          <table>
+            <thead><tr><th>Ingrédient</th><th>Prix DA/kg</th><th>%</th><th>Prot.</th><th>Lip.</th><th></th></tr></thead>
+            <tbody id="formRows"></tbody>
+          </table>
+        </div>
+        <div class="form-summary">
+          <div>Total formule : <b id="formTotal">0%</b></div>
+          <div>Protéines : <b id="formProt">0%</b></div>
+          <div>Lipides : <b id="formLip">0%</b></div>
+          <hr style="border:0;border-top:1px solid #bbf7d0;margin:12px 0">
+          <div>Coût calculé : <b id="formCost">0 DA/kg</b></div>
+          <small id="formWarn" class="warn"></small>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><span>© 2026 Inoiatech R&D - Tous droits réservés</span><span>TilapiaPro DZ - L'outil expert pour des décisions rentables</span><span class="online">● En ligne</span></footer>
+</div>
+
+<div class="modal" id="guideModal"><div class="modal-box"><button class="modal-close" onclick="closeModal('guideModal')">×</button><h2 style="color:#061d4f">🐟 Guide d'élevage Tilapia – Référentiel Inoiatech</h2><div class="guide-grid" id="guideContent"></div></div></div>
+<div class="modal" id="graphModal"><div class="modal-box"><button class="modal-close" onclick="closeModal('graphModal')">×</button><h2 style="color:#061d4f">📊 Graphes avancés & lecture économique</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:22px"><div class="card"><canvas id="modalCostChart"></canvas></div><div class="card"><canvas id="modalNutChart"></canvas></div></div><div id="graphComment" style="margin-top:20px;padding:16px;background:#f0f6ff;border-radius:12px;color:#0b2a68;font-weight:700"></div></div></div>
+
+<script>
+const $=id=>document.getElementById(id);let lang='fr';let charts={cost:null,nut:null,mcost:null,mnut:null};let last={};
+const C={blue:'#1e40af',green:'#059669',orange:'#f97316',violet:'#7c3aed',cyan:'#06b6d4',red:'#e11d48',gray:'#9ca3af',sky:'#2563eb'};
+const ingredientDB=[
+{id:'fp65',name:'Farine Poisson 65%',p:200,prot:65,lip:10},{id:'ts46',name:'Tourteau Soja 46%',p:105,prot:46,lip:2},{id:'mais',name:'Maïs Grain',p:72,prot:8.5,lip:4},{id:'son',name:'Son de Blé',p:42,prot:15,lip:4},{id:'huil',name:'Huile Soja',p:195,prot:0,lip:100},{id:'cmv',name:'Prémix Tilapia',p:700,prot:0,lip:0},{id:'ddgs',name:'DDGS Maïs',p:85,prot:26,lip:8},{id:'colz',name:'Tourteau Colza',p:65,prot:34,lip:2},{id:'mid',name:'Remoulage',p:35,prot:14,lip:3},{id:'autre',name:'Autre/Additif',p:500,prot:0,lip:0}
+];
+function fmt(n){return Math.round(n).toLocaleString('fr-FR')} function num(id){return parseFloat($(id).value)||0}
+function setDefaults(){const r=$('regionSelect').value;if(r==='sud'){Object.assign($('densite'),{value:70});$('fcr').value=1.25;$('survie').value=92;$('cycleDays').value=140;$('kwhKg').value=2.5;$('ctxSystem').textContent=lang==='ar'?'مكثف':'Intensif';$('regionIcon').textContent='🏜️';$('regionTitle').textContent='Sud / Sahara (Géothermie)';$('regionList').innerHTML='<li>Température stable et élevée</li><li>Croissance optimale</li><li>Productivité maximale</li><li>Meilleur ROI</li>'}else{$('densite').value=40;$('fcr').value=1.55;$('survie').value=85;$('cycleDays').value=210;$('kwhKg').value=6;$('ctxSystem').textContent=lang==='ar'?'شبه مكثف':'Semi-intensif';$('regionIcon').textContent='🌊';$('regionTitle').textContent='Nord / Littoral';$('regionList').innerHTML='<li>Température plus variable</li><li>Cycle plus long</li><li>Densité prudente</li><li>Gestion saisonnière</li>'}calculateAll()}
+function resetDefaults(){setDefaults()}
+function ingOptions(sel){return ingredientDB.map(i=>`<option value="${i.id}" ${i.id===sel?'selected':''}>${i.name}</option>`).join('')}
+function addIngredientRow(row={id:'mais',i:0}){const info=ingredientDB.find(x=>x.id===row.id)||ingredientDB[0];const tr=document.createElement('tr');tr.innerHTML=`<td><select class="f-ing" onchange="syncIngredient(this)">${ingOptions(info.id)}</select></td><td><input class="f-price" type="number" value="${row.p??info.p}" oninput="updateFormulation()"></td><td><input class="f-incl" type="number" step="0.1" value="${row.i??0}" oninput="updateFormulation()"></td><td><input class="f-prot" type="number" value="${info.prot}" readonly></td><td><input class="f-lip" type="number" value="${info.lip}" readonly></td><td><button class="trash-mini" onclick="this.closest('tr').remove();updateFormulation()">×</button></td>`;$('formRows').appendChild(tr);updateFormulation()}
+function syncIngredient(sel){const tr=sel.closest('tr'), info=ingredientDB.find(x=>x.id===sel.value);if(!info)return;tr.querySelector('.f-price').value=info.p;tr.querySelector('.f-prot').value=info.prot;tr.querySelector('.f-lip').value=info.lip;updateFormulation()}
+function loadRecipe(type){$('formRows').innerHTML='';let r= type==='fry' ? [{id:'fp65',i:18},{id:'ts46',i:60},{id:'son',i:20},{id:'cmv',i:2}] : type==='grow' ? [{id:'ts46',i:58},{id:'son',i:40},{id:'cmv',i:2}] : [{id:'ts46',i:47},{id:'mais',i:11},{id:'son',i:40},{id:'cmv',i:2}];r.forEach(addIngredientRow);updateFormulation()}
+function updateFormulation(){let total=0,prot=0,lip=0,cost=0;document.querySelectorAll('#formRows tr').forEach(tr=>{const inc=parseFloat(tr.querySelector('.f-incl').value)||0, price=parseFloat(tr.querySelector('.f-price').value)||0, pr=parseFloat(tr.querySelector('.f-prot').value)||0, li=parseFloat(tr.querySelector('.f-lip').value)||0;total+=inc;prot+=pr*inc/100;lip+=li*inc/100;cost+=price*inc/100});$('formTotal').textContent=total.toFixed(1)+'%';$('formProt').textContent=prot.toFixed(1)+'%';$('formLip').textContent=lip.toFixed(1)+'%';$('formCost').textContent=cost.toFixed(1)+' DA/kg';$('formWarn').textContent=Math.abs(total-100)>0.1?'⚠ Total différent de 100%':'';if(cost>0){$('prixAliment').value=cost.toFixed(1)}$('protFeed').value=prot.toFixed(1);$('lipFeed').value=lip.toFixed(1);calculateAll()}
+function initForm(){loadRecipe('finish')}
+function calculateAll(){const volume=num('volume'), nb=num('nbBassins'), dens=num('densite'), fcr=num('fcr'), surv=num('survie')/100, cycle=num('cycleDays'), pv=num('poidsVente'), feed=num('prixAliment'), sale=num('prixVenteKg'), fry=num('prixAlevins'), kwh=num('kwhKg'), kwhP=num('prixKwh'), autres=num('coutAutres'), frais=num('fraisCom')/100;const cycles=cycle>0?365/cycle:0;const bio=volume*nb*dens;const alevins=(pv>0&&surv>0)?(bio/pv)/surv:0;const alim=bio*fcr;const cAlim=alim*feed,cAlev=alevins*fry,cElec=bio*kwh*kwhP,cAutres=autres,cCom=bio*sale*frais;const total=cAlim+cAlev+cElec+cAutres+cCom;const ca=bio*sale;const profit=ca-total;const profitY=profit*cycles;const costKg=bio?total/bio:0;const margin=bio?profit/bio:0;const roi=total?profit/total*100:0;Object.assign(last,{cycles,bio,alevins,alim,cAlim,cAlev,cElec,cAutres,cCom,total,ca,profit,profitY,costKg,margin,roi});$('cyclesYear').value=cycles.toFixed(2);$('ctxCycle').textContent=cycle;$('ctxCyclesAn').textContent=cycles.toFixed(2);$('ctxDate').textContent=new Date().toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});$('kProfitCycle').textContent=fmt(profit);$('kProfitYear').textContent=fmt(profitY);$('kCostKg').textContent=costKg.toFixed(1);$('kPrice').textContent=sale.toFixed(0);$('kROI').textContent=roi.toFixed(1)+'%';$('kSurvie').textContent=(surv*100).toFixed(0)+' %';$('kBiomasse').textContent=fmt(bio);$('aFcr').textContent=fcr.toFixed(2);$('aCost').textContent=costKg.toFixed(1)+' DA';$('aMargin').textContent=margin.toFixed(1)+' DA';$('aYear').textContent=fmt(profitY)+' DA';const box=$('analysisBox');box.className='analysis';if(profit<0){box.classList.add('bad');$('statusIcon').textContent='!';$('statusTitle').textContent=lang==='ar'?'سيناريو خاسر':'SCÉNARIO DÉFICITAIRE';$('statusText').textContent=lang==='ar'?'التكاليف أعلى من رقم الأعمال. يجب مراجعة السعر أو الكثافة أو العلف.':'Les coûts dépassent le chiffre d’affaires. Revoir prix, densité ou coût aliment.'}else if(roi<15){box.classList.add('warn');$('statusIcon').textContent='!';$('statusTitle').textContent=lang==='ar'?'سيناريو حساس':'SCÉNARIO SENSIBLE';$('statusText').textContent=lang==='ar'?'الربحية موجودة لكن هامش الأمان محدود.':'Rentabilité présente, mais marge de sécurité limitée.'}else{$('statusIcon').textContent='✓';$('statusTitle').textContent=lang==='ar'?'سيناريو مربح':'SCÉNARIO RENTABLE';$('statusText').textContent=lang==='ar'?'المؤشرات ضمن منطقة جيدة مع هامش استثماري واضح.':'Excellente rentabilité : les indicateurs sont dans la zone optimale.'}drawCharts();renderReport()}
+function chartOptions(){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${fmt(c.parsed)} (${(c.parsed/c.dataset.data.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)`}}},cutout:'55%'}}
+function legend(id,labels,data,colors){const total=data.reduce((a,b)=>a+b,0)||1;$(id).innerHTML=labels.map((l,i)=>`<div class="leg"><span class="sw" style="background:${colors[i]}"></span><div><b>${l} (${(data[i]/total*100).toFixed(1)}%)</b><br><small>${i===0?'Coût alimentaire':i===1?'Coût alevinage':i===2?'Énergie consommée':'Divers & charges'}</small></div></div>`).join('')}
+function makeChart(canvas,old,labels,data,colors){if(old)old.destroy();return new Chart($(canvas).getContext('2d'),{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderColor:'#fff',borderWidth:3,hoverOffset:8}]},options:chartOptions()})}
+function drawCharts(){const labels=['Aliment','Alevins','Électricité','Autres','Commercial'];const data=[last.cAlim,last.cAlev,last.cElec,last.cAutres,last.cCom];const colors=[C.sky,C.green,C.orange,C.violet,C.gray];charts.cost=makeChart('costChart',charts.cost,labels,data,colors);legend('costLegend',labels,data,colors);const p=num('protFeed'),l=num('lipFeed'),fib=5,hum=10,cend=7,glu=Math.max(0,100-p-l-fib-hum-cend);const labels2=['Protéines','Lipides','Fibres','Humidité','Cendres','Glucides'];const data2=[p,l,fib,hum,cend,glu];const colors2=[C.sky,C.orange,'#22c55e',C.violet,'#4f9ac4',C.gray];charts.nut=makeChart('nutChart',charts.nut,labels2,data2,colors2);legend('nutLegend',labels2,data2,colors2);if($('graphModal').classList.contains('open')){charts.mcost=makeChart('modalCostChart',charts.mcost,labels,data,colors);charts.mnut=makeChart('modalNutChart',charts.mnut,labels2,data2,colors2);$('graphComment').innerHTML=`L'aliment représente ${(last.cAlim/last.total*100).toFixed(1)}% des coûts. La marge estimée est de <b>${last.margin.toFixed(1)} DA/kg</b>, avec un ROI cycle de <b>${last.roi.toFixed(1)}%</b>.`}}
+function renderReport(){const region=$('regionSelect').value==='sud'?'Sud / Sahara (Géothermie)':'Nord / Littoral';$('reportPreview').innerHTML=`<div class="paper-head"><div><h3>🐟 TilapiaPro DZ</h3><b>Rapport d'Analyse Économique</b><br><small>Suite R&D Inoiatech</small></div><div class="paper-logo">Inoiatech</div></div><div class="paper-meta"><span>📅 Date : ${$('ctxDate').textContent}</span><span>🗺️ Région : ${region}</span><span>⚙️ Système : ${$('ctxSystem').textContent}</span></div><div class="paper-section"><h4>Résumé exécutif</h4><p>Cette analyse présente la faisabilité économique d'un élevage de tilapia en système ${region}. Les résultats indiquent ${last.profit>0?'une rentabilité positive et un potentiel de développement intéressant.':'une situation déficitaire nécessitant correction des hypothèses.'}</p></div><div class="paper-section"><h4>Indicateurs clés</h4><div class="paper-kpis"><div class="paper-kpi"><small>Profit / Cycle</small><b>${fmt(last.profit)} DA</b></div><div class="paper-kpi"><small>Profit annuel</small><b>${fmt(last.profitY)} DA</b></div><div class="paper-kpi"><small>Coût de Prod.</small><b>${last.costKg.toFixed(1)} DA/kg</b></div><div class="paper-kpi"><small>Marge / Kg</small><b>${last.margin.toFixed(1)} DA</b></div><div class="paper-kpi"><small>ROI / Cycle</small><b>${last.roi.toFixed(1)}%</b></div><div class="paper-kpi"><small>Survie</small><b>${num('survie').toFixed(0)}%</b></div><div class="paper-kpi"><small>Biomasse</small><b>${fmt(last.bio)} Kg</b></div><div class="paper-kpi"><small>Cycles / An</small><b>${last.cycles.toFixed(2)}</b></div><div class="paper-kpi"><small>FCR</small><b>${num('fcr').toFixed(2)}</b></div></div></div><div class="paper-section"><h4>Répartition des coûts</h4><table><tr><th>Catégorie</th><th>Montant</th><th>%</th></tr>${[['Aliment',last.cAlim],['Alevins',last.cAlev],['Électricité',last.cElec],['Autres',last.cAutres],['Commercial',last.cCom]].map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])} DA</td><td>${(r[1]/last.total*100).toFixed(1)}%</td></tr>`).join('')}<tr><th>Total</th><th>${fmt(last.total)} DA</th><th>100%</th></tr></table></div><div class="paper-section"><h4>Projection financière annuelle</h4><table><tr><td>Chiffre d'affaires annuel</td><td>${fmt(last.ca*last.cycles)} DA</td></tr><tr><td>Coût total annuel</td><td>${fmt(last.total*last.cycles)} DA</td></tr><tr><td>Bénéfice annuel estimé</td><td><b>${fmt(last.profitY)} DA</b></td></tr><tr><td>ROI annuel indicatif</td><td><b>${(last.roi*last.cycles).toFixed(1)}%</b></td></tr></table></div><div class="paper-section"><h4>Observations & recommandations</h4><ul><li>Maintenir la qualité de l'eau pour sécuriser la survie.</li><li>Optimiser le coût aliment, principal poste de charge.</li><li>Surveiller FCR et densité pour préserver le ROI.</li></ul></div><div class="paper-footer"><span>Rapport généré par TilapiaPro DZ - Suite R&D Inoiatech</span><span>Page 1 / 1</span></div>`}
+function openGuide(){const cards=[['Cycle de production','Sud géothermie : 4 à 5 mois. Nord : 6 à 8 mois. Le Sud permet davantage de rotations annuelles.'],['Température','Optimal : 26 à 30°C. Sous 20°C, croissance ralentie ; sous 15°C, risque élevé.'],['Oxygène dissous','Cible minimale : 5 mg/L. En intensif, aération et surveillance quotidienne sont nécessaires.'],['Nutrition','Alevins : 40–45% protéine. Grossissement : 30–35%. Finition : 25–30%.'],['FCR','Bon FCR : 1.2 à 1.5. Au-delà de 1.8, le coût alimentaire pénalise fortement la rentabilité.'],['Gestion sanitaire','Surveiller perte d’appétit, nage anormale, mortalité soudaine, stress et qualité de l’eau.']];$('guideContent').innerHTML=cards.map(c=>`<div class="guide-card"><h4>${c[0]}</h4><p>${c[1]}</p></div>`).join('');$('guideModal').classList.add('open')}
+function openGraphs(){$('graphModal').classList.add('open');drawCharts()}function closeModal(id){$(id).classList.remove('open')}
+function setLang(l){lang=l;document.body.classList.toggle('ar',l==='ar');$('frBtn').classList.toggle('active',l==='fr');$('arBtn').classList.toggle('active',l==='ar');document.querySelectorAll('[data-fr],[data-ar]').forEach(el=>el.textContent=el.dataset[l]);calculateAll()}
+function saveScenario(){const ids=['regionSelect','densite','fcr','survie','cycleDays','poidsVente','volume','nbBassins','prixAliment','prixAlevins','prixKwh','kwhKg','coutAutres','prixVenteKg','fraisCom','tauxAct','protFeed','lipFeed'];const d={};ids.forEach(id=>d[id]=$(id).value);d.formulation=[...document.querySelectorAll('#formRows tr')].map(tr=>({id:tr.querySelector('.f-ing').value,p:tr.querySelector('.f-price').value,i:tr.querySelector('.f-incl').value}));localStorage.setItem('TilapiaProDZ_V2',JSON.stringify(d));alert('✅ Scénario sauvegardé')}
+function loadScenario(){const s=localStorage.getItem('TilapiaProDZ_V2');if(s){const d=JSON.parse(s);Object.keys(d).forEach(id=>{if($(id))$(id).value=d[id]}); if(d.formulation){$('formRows').innerHTML='';d.formulation.forEach(addIngredientRow);}}setDefaults()}
+async function exportReportPDF(){const {jsPDF}=window.jspdf;const paper=$('reportPreview');const canvas=await html2canvas(paper,{scale:2,backgroundColor:'#ffffff',useCORS:true});const doc=new jsPDF('p','mm','a4');const w=190,h=canvas.height*w/canvas.width;doc.addImage(canvas.toDataURL('image/png'),'PNG',10,10,w,h);doc.save('Rapport_TilapiaPro_DZ_V2.pdf')}
+
+function toggleChartsPanel(){
+  const p=$('chartsPanel'), b=$('toggleChartsBtn');
+  const open=!p.classList.contains('open');
+  p.classList.toggle('open', open);
+  b.innerHTML = open ? (lang==='ar'?'📊 إخفاء الرسوم البيانية':'📊 Masquer les graphes') : (lang==='ar'?'📊 عرض الرسوم البيانية':'📊 Afficher les graphes');
+  if(open){ setTimeout(()=>drawCharts(),80); }
+}
+function toggleReportPanel(){
+  const p=$('reportPanel'), b=$('toggleReportBtn'), grid=$('mainGrid');
+  const open=!p.classList.contains('open');
+  p.classList.toggle('open', open);
+  grid.classList.toggle('report-hidden', !open);
+  b.innerHTML = open ? (lang==='ar'?'📄 إخفاء معاينة التقرير':'📄 Masquer l’aperçu du rapport') : (lang==='ar'?'📄 عرض معاينة التقرير':'📄 Afficher l’aperçu du rapport');
+  if(open){ renderReport(); }
+}
+
+window.addEventListener('click',e=>{if(e.target.classList.contains('modal'))e.target.classList.remove('open')});initForm();loadScenario();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
